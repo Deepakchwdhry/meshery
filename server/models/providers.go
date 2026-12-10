@@ -469,10 +469,15 @@ func ResolveProviderKey(provider string, supportedProviders map[string]Provider)
 	if _, ok := supportedProviders[provider]; ok {
 		return provider, true
 	}
-	for key, p := range supportedProviders {
+	// Every key is tried before any name or address: remotes sharing a host
+	// also share it as an address and unprobed name, and map order would
+	// otherwise choose between them and the one registered under the host.
+	for key := range supportedProviders {
 		if strings.EqualFold(provider, key) {
 			return key, true
 		}
+	}
+	for key, p := range supportedProviders {
 		props := p.GetProviderProperties()
 		if strings.EqualFold(provider, props.ProviderName) ||
 			strings.EqualFold(provider, p.Name()) ||
